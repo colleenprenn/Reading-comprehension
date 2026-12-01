@@ -1,0 +1,2410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Advanced Reading Comprehension Studio</title>
+  <style>
+    :root {
+      --bg-paper: #FAF9F6;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #F1F5F9;
+      --bg-hover: #E2E8F0;
+      --text-primary: #1E293B;
+      --text-secondary: #475569;
+      --text-muted: #64748B;
+      --accent-slate: #334155;
+      --accent-dark: #0F172A;
+      --border-light: #CBD5E1;
+      --border-subtle: #E2E8F0;
+      --green-bg: #ECFDF5;
+      --green-border: #10B981;
+      --green-text: #065F46;
+      --red-bg: #FEF2F2;
+      --red-border: #EF4444;
+      --red-text: #991B1B;
+      --amber-bg: #FFFBEB;
+      --amber-border: #F59E0B;
+      --amber-text: #92400E;
+      --highlight-yellow: #FEF08A;
+      --font-serif: Georgia, "Times New Roman", Times, serif;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --passage-font-size: 16.5px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-paper);
+      color: var(--text-primary);
+      line-height: 1.5;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    /* Focus visibility for keyboard accessibility */
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    [tabindex]:focus-visible {
+      outline: 2px solid #2563EB;
+      outline-offset: 2px;
+    }
+
+    /* Top Header & Navigation */
+    header.app-header {
+      background-color: var(--bg-surface);
+      border-bottom: 1px solid var(--border-light);
+      padding: 0.75rem 1.25rem;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      max-width: 1600px;
+      margin: 0 auto;
+    }
+
+    .brand-block {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+    }
+
+    .brand-icon {
+      width: 28px;
+      height: 28px;
+      background-color: var(--accent-slate);
+      color: #FFFFFF;
+      border-radius: 5px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-serif);
+      font-weight: bold;
+      font-size: 15px;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--accent-dark);
+      letter-spacing: -0.01em;
+    }
+
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .status-pill {
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-subtle);
+      padding: 0.35rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--accent-slate);
+    }
+
+    .timer-group {
+      display: inline-flex;
+      align-items: center;
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-subtle);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    .timer-display {
+      padding: 0.35rem 0.65rem;
+      font-variant-numeric: tabular-nums;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .timer-display.hidden-timer {
+      color: var(--text-muted);
+    }
+
+    .btn {
+      font-family: var(--font-sans);
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 0.4rem 0.8rem;
+      border-radius: 6px;
+      border: 1px solid var(--border-light);
+      background-color: var(--bg-surface);
+      color: var(--text-primary);
+      cursor: pointer;
+      transition: background-color 0.15s, border-color 0.15s;
+    }
+
+    .btn:hover {
+      background-color: var(--bg-subtle);
+    }
+
+    .btn-ghost {
+      border: none;
+      background: transparent;
+      border-left: 1px solid var(--border-subtle);
+      border-radius: 0;
+      padding: 0.35rem 0.6rem;
+      font-size: 0.8rem;
+    }
+
+    .btn-primary {
+      background-color: var(--accent-slate);
+      color: #FFFFFF;
+      border-color: var(--accent-slate);
+    }
+
+    .btn-primary:hover {
+      background-color: var(--accent-dark);
+    }
+
+    .btn-danger-outline {
+      color: var(--red-text);
+      border-color: #FECACA;
+      background-color: #FFF5F5;
+    }
+
+    .btn-danger-outline:hover {
+      background-color: #FEE2E2;
+    }
+
+    /* Passage Tabs */
+    .passage-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      max-width: 1600px;
+      margin: 0.65rem auto 0;
+      padding-top: 0.65rem;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .tab-btn {
+      padding: 0.45rem 0.9rem;
+      border-radius: 6px;
+      border: 1px solid var(--border-subtle);
+      background-color: var(--bg-subtle);
+      color: var(--text-secondary);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      transition: all 0.15s;
+    }
+
+    .tab-btn:hover {
+      background-color: var(--bg-hover);
+      color: var(--text-primary);
+    }
+
+    .tab-btn[aria-selected="true"] {
+      background-color: var(--accent-slate);
+      color: #FFFFFF;
+      border-color: var(--accent-slate);
+    }
+
+    .tab-badge {
+      font-size: 0.72rem;
+      padding: 0.1rem 0.4rem;
+      border-radius: 999px;
+      background-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .tab-btn[aria-selected="false"] .tab-badge {
+      background-color: #E2E8F0;
+      color: var(--text-secondary);
+    }
+
+    /* Storage Warning Banner */
+    .storage-banner {
+      background-color: var(--amber-bg);
+      border-bottom: 1px solid var(--amber-border);
+      color: var(--amber-text);
+      padding: 0.5rem 1.25rem;
+      font-size: 0.85rem;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .storage-banner.visible {
+      display: flex;
+    }
+
+    /* Split-Screen Workspace */
+    main.workspace {
+      display: flex;
+      flex: 1;
+      max-width: 1600px;
+      width: 100%;
+      margin: 0 auto;
+      height: calc(100vh - 142px);
+      overflow: hidden;
+    }
+
+    .pane {
+      width: 50%;
+      height: 100%;
+      overflow-y: auto;
+      padding: 1.5rem 2rem 3rem;
+    }
+
+    .left-pane {
+      background-color: var(--bg-paper);
+      border-right: 1px solid var(--border-light);
+    }
+
+    .right-pane {
+      background-color: var(--bg-surface);
+    }
+
+    /* Left Pane Reading Controls */
+    .reading-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding-bottom: 0.85rem;
+      margin-bottom: 1.25rem;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .tool-group {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .tool-label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-right: 0.25rem;
+    }
+
+    .passage-meta {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 0.35rem;
+    }
+
+    .passage-headline {
+      font-family: var(--font-serif);
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: var(--accent-dark);
+      line-height: 1.25;
+      margin-bottom: 0.4rem;
+    }
+
+    .passage-rubric {
+      font-family: var(--font-serif);
+      font-size: 1.05rem;
+      font-style: italic;
+      color: var(--text-secondary);
+      margin-bottom: 1.5rem;
+      padding-bottom: 1rem;
+      border-bottom: 2px solid var(--accent-slate);
+    }
+
+    .passage-body {
+      font-family: var(--font-serif);
+      font-size: var(--passage-font-size);
+      line-height: 1.78;
+      color: var(--text-primary);
+    }
+
+    .passage-paragraph {
+      position: relative;
+      margin-bottom: 1.15rem;
+      padding: 0.35rem 0.5rem;
+      border-radius: 4px;
+      transition: background-color 0.15s;
+      cursor: pointer;
+    }
+
+    .passage-paragraph:hover {
+      background-color: rgba(203, 213, 225, 0.28);
+    }
+
+    .passage-paragraph.highlighted {
+      background-color: var(--highlight-yellow);
+    }
+
+    .para-num {
+      font-family: var(--font-sans);
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-right: 0.45rem;
+      user-select: none;
+    }
+
+    /* Scratchpad Note Box */
+    .notes-box {
+      margin-top: 2rem;
+      padding: 1rem;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: 8px;
+    }
+
+    .notes-box label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--accent-slate);
+      margin-bottom: 0.4rem;
+    }
+
+    .notes-box textarea {
+      width: 100%;
+      min-height: 75px;
+      padding: 0.6rem;
+      border: 1px solid var(--border-light);
+      border-radius: 6px;
+      font-family: var(--font-sans);
+      font-size: 0.9rem;
+      color: var(--text-primary);
+      resize: vertical;
+    }
+
+    /* Right Pane Questions */
+    .questions-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+      padding-bottom: 0.85rem;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .questions-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--accent-dark);
+    }
+
+    /* Score Summary Banner */
+    .score-summary {
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      border-left: 4px solid var(--accent-slate);
+      border-radius: 8px;
+      padding: 1rem 1.25rem;
+      margin-bottom: 1.5rem;
+      display: none;
+    }
+
+    .score-summary.visible {
+      display: block;
+    }
+
+    .score-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.25rem;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .score-metric {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--accent-dark);
+    }
+
+    .score-sub {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      margin-top: 0.2rem;
+    }
+
+    /* Section Headings */
+    .section-block {
+      margin-bottom: 2rem;
+    }
+
+    .section-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--accent-slate);
+      background-color: var(--bg-subtle);
+      padding: 0.5rem 0.85rem;
+      border-radius: 6px;
+      margin-bottom: 1rem;
+      border-left: 3px solid var(--accent-slate);
+    }
+
+    .question-card {
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 1rem 1.15rem;
+      margin-bottom: 1rem;
+      background-color: var(--bg-surface);
+      transition: border-color 0.15s;
+    }
+
+    .question-card.state-correct {
+      border-color: var(--green-border);
+      background-color: var(--green-bg);
+    }
+
+    .question-card.state-incorrect {
+      border-color: var(--red-border);
+      background-color: var(--red-bg);
+    }
+
+    .q-prompt {
+      font-weight: 600;
+      font-size: 0.96rem;
+      color: var(--text-primary);
+      margin-bottom: 0.75rem;
+    }
+
+    /* Part A Radio Cards */
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .option-label {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.6rem;
+      padding: 0.55rem 0.75rem;
+      border: 1px solid var(--border-subtle);
+      border-radius: 6px;
+      background-color: var(--bg-surface);
+      cursor: pointer;
+      font-size: 0.92rem;
+      transition: background-color 0.12s, border-color 0.12s;
+    }
+
+    .option-label:hover {
+      background-color: var(--bg-subtle);
+    }
+
+    .option-label input[type="radio"] {
+      margin-top: 0.25rem;
+      accent-color: var(--accent-slate);
+      cursor: pointer;
+    }
+
+    .option-label.selected-opt {
+      border-color: var(--accent-slate);
+      background-color: #F8FAFC;
+      font-weight: 500;
+    }
+
+    /* Part B & D Inputs */
+    .input-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 0.4rem;
+    }
+
+    .word-count-warn {
+      color: var(--red-text);
+      font-weight: 700;
+    }
+
+    .text-answer-input {
+      width: 100%;
+      padding: 0.55rem 0.75rem;
+      border: 1px solid var(--border-light);
+      border-radius: 6px;
+      font-family: var(--font-sans);
+      font-size: 0.94rem;
+      color: var(--text-primary);
+      background-color: #FFFFFF;
+    }
+
+    /* Part C Matching */
+    .matching-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin-top: 0.5rem;
+    }
+
+    .matching-items-col,
+    .matching-descs-col {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .match-row {
+      padding: 0.65rem;
+      border: 1px solid var(--border-subtle);
+      border-radius: 6px;
+      background-color: #FFFFFF;
+    }
+
+    .match-row.row-correct {
+      border-color: var(--green-border);
+      background-color: var(--green-bg);
+    }
+
+    .match-row.row-incorrect {
+      border-color: var(--red-border);
+      background-color: var(--red-bg);
+    }
+
+    .match-item-label {
+      display: block;
+      font-weight: 600;
+      font-size: 0.9rem;
+      margin-bottom: 0.35rem;
+    }
+
+    .match-select {
+      width: 100%;
+      padding: 0.45rem 0.6rem;
+      border: 1px solid var(--border-light);
+      border-radius: 5px;
+      font-family: var(--font-sans);
+      font-size: 0.88rem;
+      background-color: #FFFFFF;
+      color: var(--text-primary);
+    }
+
+    .desc-reference-box {
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-subtle);
+      border-radius: 6px;
+      padding: 0.75rem 0.9rem;
+      font-size: 0.88rem;
+    }
+
+    .desc-reference-box h4 {
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--accent-slate);
+      margin-bottom: 0.5rem;
+    }
+
+    .desc-item {
+      margin-bottom: 0.55rem;
+      line-height: 1.45;
+    }
+
+    .desc-item:last-child {
+      margin-bottom: 0;
+    }
+
+    /* Feedback & Key Callouts */
+    .feedback-box {
+      margin-top: 0.65rem;
+      padding: 0.55rem 0.75rem;
+      border-radius: 6px;
+      font-size: 0.88rem;
+      display: none;
+    }
+
+    .feedback-box.visible {
+      display: block;
+    }
+
+    .feedback-box.fb-correct {
+      background-color: #D1FAE5;
+      color: var(--green-text);
+      font-weight: 600;
+    }
+
+    .feedback-box.fb-incorrect {
+      background-color: #FEE2E2;
+      color: var(--red-text);
+    }
+
+    .feedback-box.fb-model {
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      color: var(--text-primary);
+    }
+
+    .self-assess-bar {
+      margin-top: 0.6rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .sa-btn {
+      font-size: 0.8rem;
+      padding: 0.3rem 0.65rem;
+      border-radius: 5px;
+      border: 1px solid var(--border-light);
+      background-color: #FFFFFF;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .sa-btn.active-correct {
+      background-color: var(--green-border);
+      color: #FFFFFF;
+      border-color: var(--green-border);
+    }
+
+    .sa-btn.active-review {
+      background-color: var(--amber-border);
+      color: #FFFFFF;
+      border-color: var(--amber-border);
+    }
+
+    /* Action Bar Bottom */
+    .submit-bar {
+      margin-top: 1.5rem;
+      padding-top: 1.25rem;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Footer */
+    footer.app-footer {
+      background-color: var(--bg-surface);
+      border-top: 1px solid var(--border-light);
+      padding: 0.65rem 1.25rem;
+      text-align: center;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    /* Responsive Mobile / Tablet Fallback */
+    @media (max-width: 960px) {
+      main.workspace {
+        flex-direction: column;
+        height: auto;
+        overflow: visible;
+      }
+
+      .pane {
+        width: 100%;
+        height: auto;
+        overflow-y: visible;
+        padding: 1.25rem 1rem 2rem;
+      }
+
+      .left-pane {
+        border-right: none;
+        border-bottom: 2px solid var(--border-light);
+      }
+
+      .matching-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="app-header">
+    <div class="header-top">
+      <div class="brand-block">
+        <span class="brand-icon" aria-hidden="true">R</span>
+        <h1 class="brand-title">Advanced Reading Comprehension Studio</h1>
+      </div>
+
+      <div class="controls-bar">
+        <span id="progressTracker" class="status-pill" aria-live="polite">Answered: 0/14</span>
+
+        <div class="timer-group" role="group" aria-label="Countdown Timer Controls">
+          <span id="timerDisplay" class="timer-display">20:00</span>
+          <button type="button" id="toggleTimerStartBtn" class="btn btn-ghost" aria-label="Start or pause timer">Start</button>
+          <button type="button" id="toggleTimerVisBtn" class="btn btn-ghost" aria-label="Show or hide timer">Hide</button>
+        </div>
+
+        <button type="button" id="resetPassageBtn" class="btn">Reset Passage</button>
+        <button type="button" id="clearAllDataBtn" class="btn btn-danger-outline">Clear Saved Data</button>
+      </div>
+    </div>
+
+    <nav class="passage-tabs" role="tablist" aria-label="Reading Passages">
+      <!-- Tabs injected dynamically -->
+    </nav>
+  </header>
+
+  <div id="storageWarning" class="storage-banner" role="alert">
+    <span>Local browser storage is unavailable or blocked. Your progress will remain active during this session but will not persist after closing the page.</span>
+  </div>
+
+  <main class="workspace">
+    <!-- Left Pane: Reading Passage -->
+    <section class="pane left-pane" aria-label="Reading Passage">
+      <div class="reading-toolbar">
+        <div class="tool-group" role="group" aria-label="Font size controls">
+          <span class="tool-label">Text Size:</span>
+          <button type="button" id="fontDecBtn" class="btn" aria-label="Decrease text size">A-</button>
+          <button type="button" id="fontResetBtn" class="btn" aria-label="Reset text size">A</button>
+          <button type="button" id="fontIncBtn" class="btn" aria-label="Increase text size">A+</button>
+        </div>
+        <div class="tool-group">
+          <span class="tool-label">Tip: Click any paragraph to highlight</span>
+          <button type="button" id="clearHighlightsBtn" class="btn">Clear Highlights</button>
+        </div>
+      </div>
+
+      <article id="passageContainer">
+        <div id="passageSection" class="passage-meta"></div>
+        <h2 id="passageHeadline" class="passage-headline"></h2>
+        <p id="passageRubric" class="passage-rubric"></p>
+        <div id="passageBody" class="passage-body"></div>
+      </article>
+
+      <div class="notes-box">
+        <label for="passageNotesInput">Reader Scratchpad (Notes for current passage)</label>
+        <textarea id="passageNotesInput" placeholder="Jot down key arguments, vocabulary, or paragraph summaries here..."></textarea>
+      </div>
+    </section>
+
+    <!-- Right Pane: Interactive Questions -->
+    <section class="pane right-pane" aria-label="Comprehension Questions">
+      <div class="questions-header">
+        <h2 id="questionsPaneTitle" class="questions-title">Comprehension Questions</h2>
+        <button type="button" id="toggleAnswerKeyBtn" class="btn" aria-pressed="false">Show All Explanations / Answer Key</button>
+      </div>
+
+      <div id="scoreSummaryBox" class="score-summary" aria-live="polite">
+        <div class="score-grid">
+          <div>
+            <div id="autoScoreText" class="score-metric">Auto-Graded Score: 0/11</div>
+            <div id="totalScoreText" class="score-sub">Total Score (including Part D self-assessment): 0/14</div>
+          </div>
+          <div id="scoreBreakdownText" class="score-sub"></div>
+        </div>
+      </div>
+
+      <form id="questionsForm" novalidate>
+        <!-- Part A -->
+        <div class="section-block">
+          <h3 class="section-title">Part A: Multiple Choice (Questions 1–6)</h3>
+          <div id="partAContainer"></div>
+        </div>
+
+        <!-- Part B -->
+        <div class="section-block">
+          <h3 class="section-title">Part B: Gap Filling (Questions 7–10 — Max 3 Words)</h3>
+          <div id="partBContainer"></div>
+        </div>
+
+        <!-- Part C -->
+        <div class="section-block">
+          <h3 class="section-title">Part C: Information Matching (Question 11)</h3>
+          <div id="partCContainer"></div>
+        </div>
+
+        <!-- Part D -->
+        <div class="section-block">
+          <h3 class="section-title">Part D: Short Answer Questions (Questions 12–14 — Max 10 Words)</h3>
+          <div id="partDContainer"></div>
+        </div>
+
+        <div class="submit-bar">
+          <button type="submit" id="submitAnswersBtn" class="btn btn-primary">Submit &amp; Check Answers</button>
+          <span class="tool-label">All 14 questions are evaluated upon submission.</span>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    Demo application for learning purposes
+  </footer>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* =====================================================================
+         1. COMPLETE SOURCE DATA (5 PASSAGES, 70 QUESTIONS, COMPLETE KEY)
+         ===================================================================== */
+      const PASSAGES_DATA = [
+        {
+          id: 1,
+          tabLabel: "Passage 1",
+          section: "Ethics and AI (Page 9)",
+          headline: "The century's biggest idea",
+          rubric: "Effective altruism dominates Silicon Valley. Its ethical optimisation is dangerous",
+          paragraphs: [
+            "THOUGHT PRECEDES deed as lightning precedes thunder, wrote the poet Heinrich Heine. So it has proved with effective altruism (EA), an ethical doctrine cooked up by philosophers in Oxford that has gone from the ivory tower to the corridors of power with remarkable speed. Effective altruists fill Silicon Valley, staff the world's leading artificial-intelligence companies—and alarm the Trump administration. \"The United States will NEVER be an effective-altruist country,\" pledges the Pentagon. The secretary of war brands the philosophy \"defective altruism\"; others in the administration call it \"dystopian\". Take those attacks as a sign of its influence.",
+            "Some complain that the 21st century has seen little fresh thinking. Into the void have stepped MAGA and Co, making nostalgic populism the century's big political project. But the century's big idea is effective altruism. As we report (see International section), what began in the 2000s as a geeky way to make charitable giving more cost-effective has changed into a movement that subjects the world to complex, even bizarre, moral calculations. For many of its adherents, the urgent ethical requirement for people who want to do good is to stop artificial intelligence from wiping out humanity.",
+            "EA is sociologically important, too. EAs are not numerous, but the idea has swept up a generation of gifted youngsters who have made fortunes in cryptocurrency and AI. As the technology mints more billionaires, effective altruists will channel billions of dollars to causes that will shape society. EAs helped start OpenAI and Anthropic, the leading labs, in the belief that those who understood the dangers of AI should control its development. To a degree, they now do—though, ironically, by creating more labs, and thus competition, they have probably accelerated AI's progress.",
+            "And all this has now made EA politically important. The Trump administration fears the movement will succeed in throttling AI. It has feuded with Anthropic over the firm's refusal to let its models be used for some military purposes. Leading EAs acknowledge that AI may prove hugely benign, but nonetheless want to slow its development, to reduce the chance that an unstoppable machine-brain runs amok in pursuit of goals that are \"misaligned\" with those of humanity.",
+            "Some critics in America would rather accelerate the technology, to prevent China from winning the race. But when attacking AI doomerism they find it easier to play the nerd than the ball. They say that effective altruism is a movement of fanatics that is variously undemocratic, dangerous and cultish.",
+            "That is too crude. The movement's charitable roots are obviously praiseworthy. Like The Economist, EAs are committed to empiricism and, especially since they blended with the online \"rationalist\" community, the application of logical thinking. They hold reason in higher esteem than tradition or norms and will enthusiastically debate any topic, however controversial, in pursuit of the truth.",
+            "EAs' repeated success in predicting the rapid progress of AI has been impressive, too. They have a point about the technology's risks to humanity. On September 28th OpenAI scrapped plans to release its latest model after it appeared too dangerous in testing. Many recent safety incidents resemble scary scenarios set out on effective-altruist blogs years ago.",
+            "Yet the critics are right to warn that effective altruists reach some odd conclusions. Like the utilitarian philosophers before them, EAs boil ethical behaviour down to an optimisation problem. How can people bring about the best outcomes for humanity as a whole? Their calculus downplays local imperatives such as \"keep promises\" or \"look after your family\". What matters is reducing suffering, impartially and everywhere.",
+            "That leads them to factor a very wide circle of concerns into their moral calculations. It is easy to see how being ethical means helping your neighbour. EAs ask: why not work as hard to help those far away? Early on, the movement directed its army of overachievers to take high-paying jobs in finance and consulting. Their wealth could buy good works, achieving more than if they became charity workers themselves.",
+            "But as it has become stronger, EA has become stranger. Some EAs see the moral distinction between humans and other animals as weak, because animals experience suffering. Stopping factory farming and helping shrimp are major concerns. Likewise, they have a counterintuitive approach to time. Those not yet born should be weighed in the balance—and there could be trillions of them. Many EAs are \"longtermists\" who feel bound to forestall risks in the distant future, even if that starves today's good causes, such as helping the desperately poor.",
+            "Pushed to an extreme, this calculus can lead to a morality that is not just counterintuitive, but repugnant. Some EAs think that insect life is, in aggregate, more valuable than human life, because there are so many insects. Some say it would be better to bring about the existence of trillions of humans whose lives are barely worth living than to have mere billions with genuinely good lives. Others even think the welfare of AIs themselves will one day be of vital importance. They would redirect resources towards future humans or nonhumans, and away from people suffering today.",
+            "It is right to revere reason. But moral philosophers from Aristotle to Rawls knew that if an argument leads to intolerable places, it must have a hidden faulty step. EAs' instinct, though, is to enjoy counterintuitive conclusions, even if they seem perverse. A problem is the margins of error that inevitably accompany effective-altruist arguments. Nobody is truly capable of weighing up moral quandaries involving billions today, let alone gigantic sums stretching into the future, involving uncertain numbers of people, discount rates, the progress of technology, and countless other variables. Another is that extinction is so dire that in a crude moral arithmetic even a small chance of it overpowers today's flesh-and-blood concerns.",
+            "A third is that in weighing up the interests of billions, you lose sight of the inherent dignity of the individual. Anyone wielding a spreadsheet and grandiose claims about the future of humanity is one step away from anointing themself as a central planner. Moral authority in hand, the rights, welfare and opinions of a neighbour can come to seem unimportant.",
+            "The French revolution was supposedly founded on reason; it led to the execution of nuns. Lenin, too, thought that intellectuals who had mastered Marxism understood workers' interests better than the workers themselves. If you truly believe that you act on behalf of all people, let alone trillions of future ones, you may end up justifying all sorts of atrocities.",
+            "Fortunately, effective altruists are hardly about to bring back the guillotine. The fear instead is that controlling AI will eventually bring them great power, and that plenty of EAs in Silicon Valley think that only they can be trusted with the technology. That is an alarming idea. Effective altruists' argument for worrying about really powerful AIs is that the machines could optimise for a single and fatally wrong objective. Everyone should worry, too, about what happens when a small group of people fall into the same trap."
+          ],
+          partA: [
+            {
+              num: 1,
+              prompt: "1. How has effective altruism (EA) evolved since its origins in the 2000s?",
+              options: [
+                { key: "A", text: "A. It shifted from a corporate consulting strategy into an official political party in Washington." },
+                { key: "B", text: "B. It transitioned from a cost-effective charitable approach into a movement focused on AI risks." },
+                { key: "C", text: "C. It expanded from an academic philosophy seminar into a regulator of global crypto markets." },
+                { key: "D", text: "D. It developed from an anti-technology protest group into the primary backer of defence." }
+              ],
+              answer: "B",
+              explanation: "Paragraph 2 explains that EA began in the 2000s as a way to make charitable giving more cost-effective and evolved into a movement focused on stopping AI from wiping out humanity."
+            },
+            {
+              num: 2,
+              prompt: "2. What ironic consequence resulted from effective altruists helping to launch OpenAI and Anthropic?",
+              options: [
+                { key: "A", text: "A. Their strict safety protocols completely halted technological innovation across Silicon Valley." },
+                { key: "B", text: "B. Their efforts to maintain control sparked market rivalry that accelerated AI development." },
+                { key: "C", text: "C. Their refusal to sign military contracts forced the Pentagon to nationalise AI research." },
+                { key: "D", text: "D. Their massive investments in cryptocurrency caused severe financial instability inside tech labs." }
+              ],
+              answer: "B",
+              explanation: "Paragraph 3 notes that by creating more labs and thus competition in an effort to control AI, EAs have probably accelerated AI's progress."
+            },
+            {
+              num: 3,
+              prompt: "3. What does the author imply by writing that American critics 'find it easier to play the nerd than the ball'?",
+              options: [
+                { key: "A", text: "A. Critics prefer engaging in abstract mathematical debates rather than addressing practical policy." },
+                { key: "B", text: "B. Critics focus on mocking the personal eccentricities of adherents instead of their arguments." },
+                { key: "C", text: "C. Critics rely on superficial technological jargon to conceal their lack of philosophical training." },
+                { key: "D", text: "D. Critics tend to ridicule academic researchers while ignoring the commercial goals of firms." }
+              ],
+              answer: "B",
+              explanation: "A play on 'play the man, not the ball' in Paragraph 5: critics dismiss EAs as cultish fanatics rather than engaging with their substantive arguments about AI risk."
+            },
+            {
+              num: 4,
+              prompt: "4. Why did early EA leaders urge talented graduates to pursue lucrative careers in finance and consulting?",
+              options: [
+                { key: "A", text: "A. They believed corporate executives possessed superior logical skills needed to reform charities." },
+                { key: "B", text: "B. They aimed to infiltrate powerful financial institutions to redirect capital from fossil fuels." },
+                { key: "C", text: "C. They calculated that donating high salaries would achieve more than direct charity work." },
+                { key: "D", text: "D. They wanted to accumulate personal wealth to fund the creation of safe AI laboratories." }
+              ],
+              answer: "C",
+              explanation: "Paragraph 9 states that their wealth from high-paying jobs could 'buy good works, achieving more than if they became charity workers themselves.'"
+            },
+            {
+              num: 5,
+              prompt: "5. What is the author's primary objection to effective altruism's extreme utilitarian calculus?",
+              options: [
+                { key: "A", text: "A. It relies excessively on traditional moral norms that impede rapid scientific advancement." },
+                { key: "B", text: "B. It prioritizes speculative future scenarios and nonhumans over immediate human dignity." },
+                { key: "C", text: "C. It encourages wealthy tech founders to abandon philanthropy in favour of political office." },
+                { key: "D", text: "D. It underestimates the mathematical probability that artificial intelligence will remain benign." }
+              ],
+              answer: "B",
+              explanation: "Paragraphs 11–13 argue that EA redirects resources toward future humans or nonhumans while losing sight of today's suffering and the inherent dignity of the individual."
+            },
+            {
+              num: 6,
+              prompt: "6. How does the author connect extreme effective altruists with Lenin and the French revolutionaries?",
+              options: [
+                { key: "A", text: "A. Both groups advocated the violent overthrow of governments to achieve rapid modernization." },
+                { key: "B", text: "B. Both groups assumed an intellectual elite possessed superior authority over humanity's interests." },
+                { key: "C", text: "C. Both groups rejected empirical evidence and logical reasoning in favour of populist slogans." },
+                { key: "D", text: "D. Both groups sought to redistribute private wealth equally regardless of individual contribution." }
+              ],
+              answer: "B",
+              explanation: "Paragraphs 13–14 warn that intellectuals believing they alone understand and act on behalf of all humanity risk becoming unaccountable central planners."
+            }
+          ],
+          partB: [
+            {
+              num: 7,
+              prompt: "7. The US secretary of war disparagingly refers to the philosophy of effective altruism as ________________________.",
+              accepted: ["defective altruism"],
+              displayAnswer: "\"defective altruism\" (or defective altruism)"
+            },
+            {
+              num: 8,
+              prompt: "8. OpenAI cancelled the launch of its newest model on September 28th because it appeared ________________________ during evaluations.",
+              accepted: ["too dangerous"],
+              displayAnswer: "too dangerous"
+            },
+            {
+              num: 9,
+              prompt: "9. Rather than respecting conventional social norms, effective altruists place a higher value on ________________________.",
+              accepted: ["reason", "logical thinking"],
+              displayAnswer: "reason (or logical thinking)"
+            },
+            {
+              num: 10,
+              prompt: "10. Many 'longtermists' feel obligated to prevent distant future dangers even if doing so starves ________________________.",
+              accepted: ["today's good causes", "todays good causes"],
+              displayAnswer: "today's good causes"
+            }
+          ],
+          partC: {
+            num: 11,
+            instruction: "11. Match each historical or philosophical reference (1–4) with its analytical function in the passage (A–E). There is ONE extra option.",
+            items: [
+              { id: "1", label: "1. Heinrich Heine", answer: "B" },
+              { id: "2", label: "2. Aristotle and Rawls", answer: "E" },
+              { id: "3", label: "3. The French Revolution", answer: "A" },
+              { id: "4", label: "4. Utilitarian philosophers", answer: "D" }
+            ],
+            descriptions: [
+              { key: "A", text: "A. Illustrating how elevating abstract reason above individual dignity can justify extreme acts." },
+              { key: "B", text: "B. Demonstrating how academic ideas can swiftly translate into real-world political and corporate power." },
+              { key: "C", text: "C. Arguing that ethical frameworks must prioritize immediate family loyalty over global charity." },
+              { key: "D", text: "D. Providing the foundational method of reducing moral choices to an optimisation problem." },
+              { key: "E", text: "E. Highlighting the principle that an argument yielding intolerable outcomes contains a hidden flaw." }
+            ]
+          },
+          partD: [
+            {
+              num: 12,
+              prompt: "12. Why did the Trump administration clash with the AI firm Anthropic?",
+              modelAnswer: "Anthropic refused to let its models be used militarily."
+            },
+            {
+              num: 13,
+              prompt: "13. Which two specific animal-welfare causes are mentioned as major priorities for some effective altruists?",
+              modelAnswer: "Stopping factory farming and helping shrimp."
+            },
+            {
+              num: 14,
+              prompt: "14. According to the final paragraph, what fatal trap might both powerful AIs and a small group of EAs fall into?",
+              modelAnswer: "Optimising for a single and fatally wrong objective."
+            }
+          ]
+        },
+        {
+          id: 2,
+          tabLabel: "Passage 2",
+          section: "Tax reform (Page 10)",
+          headline: "A hurricane is coming",
+          rubric: "Governments should be preparing. Unfortunately, most aren't",
+          paragraphs: [
+            "THE YIELD on ten-year US Treasuries has charged through the 5% barrier. The spread between French government bonds and German Bunds is at levels not seen since the euro-zone crisis in 2012 (see Europe section). Britain's newish prime minister has this week set out a plan for spending bolstered by a taboo-busting promise to curb state-pension increases—and yet is still in a fiscal pickle (see Bagehot). Across the rich world, countries are struggling to coax more growth out of their economies. And that's not the worst of it. As we explain this week (see Finance & economics section), the tax base in all countries, which depends heavily on taxing labour, may be upended by artificial intelligence.",
+            "Add these problems together, and it is as if a mighty hurricane were about to hit the rich world's tax systems—which are hopelessly unprepared. The way the state raises money is wasteful, unfair and perverse. You would have thought governments would be scrambling to strengthen the system before the hurricane makes landfall, but as ever they are running away from tax reform instead.",
+            "The accumulated flaws of modern tax systems are so ubiquitous that they have become part of the economic backdrop. Taxes are full of needless complexity. In Germany the rate of value-added tax (VAT) on oat milk is more than double that on cow's milk, for example. Such widespread special treatment has ruinous fiscal consequences. Across the OECD, a club of mostly rich countries, consumption taxes raise only 58% of what they could if there were no carve-outs and no evasion.",
+            "Tax systems also create perverse incentives. When a parent in Britain increases their net income from £99,999 ($131,500) to £100,000, they automatically lose free child care worth thousands of pounds. This can prompt some of Britain's most productive workers to cut their hours or overstuff their pensions.",
+            "And taxes are widely seen as unfair. In Britain the median employee pays 55% more tax than their self-employed counterparts. Many people feel the rich aren't doing their bit. In California voters will decide in November whether to charge a one-off 5% levy on residents with wealth of over $1bn.",
+            "No one knows when the fiscal weather will turn. But rapid advances in AI could accelerate matters. Taxes on labour are the workhorse of most tax systems worldwide, raising around half of all revenue in the OECD. In the coming years AI could well displace workers or cut their wages even as corporate profits rise, shrinking labour's share of GDP. This in turn could reduce revenues and increase benefits payments, making deficits even harder to support.",
+            "Optimists may hope that superfast growth will make the maths easier to handle. Yet The Economist has looked at what would happen in rich countries if labour's share of national income fell by ten points. By our calculations, Italy's budget deficit would double as a share of GDP and Germany and France would not fare much better. In addition, the capacity for tax avoidance would no longer be limited by human ingenuity. Point countless AI agents at Britain's 23,000-page tax code and hundreds of new tax-avoidance strategies are likely to emerge—and don't bet on the Treasury to keep up.",
+            "What to do? Given that AI is likely to mint vast fortunes for a select few, countries may be inclined to follow California's proposal and introduce wealth taxes. Yet such taxes will probably backfire, either because they are too difficult to administer or because they cause rich people to flee. Previous attempts have proved unworkable. In 1990, 12 rich countries taxed fortunes; today just four do.",
+            "A more fundamental overhaul is needed. Wealth should be taxed more via capital-gains taxes, which currently overpenalise normal returns and undertax supernormal ones. A start would be to introduce a higher headline rate and allowances that exempt normal returns.",
+            "At the same time, the burden on labour should lighten. That would be a hedge against disruption from AI, and remove an obstacle to employment in countries where labour taxes are crushing. In Belgium they constitute 52% of the costs of employing a person.",
+            "Consumption should be taxed more heavily, with a focus on ending the litany of exemptions. That would have the useful side-effect of taxing the spending of the very rich. This might not curb the influence Elon Musk can buy, but it would ensure the state gets a bigger cut when Mr Musk buys another plane. Finally, codes should be radically simplified.",
+            "None of this will be easy. The losers will hiss more loudly than the winners will cheer. But change is coming, like it or not. The country that gets ahead of the hurricane will one day thank the politicians who had the foresight to act."
+          ],
+          partA: [
+            {
+              num: 1,
+              prompt: "1. What does the central metaphor 'a hurricane is coming' represent in the opening paragraphs?",
+              options: [
+                { key: "A", text: "A. The imminent collapse of global bond markets triggered by rising American interest rates." },
+                { key: "B", text: "B. The convergence of fiscal pressures and AI disruption threatening unprepared tax systems." },
+                { key: "C", text: "C. The severe economic fallout caused by extreme weather events across wealthy OECD nations." },
+                { key: "D", text: "D. The sudden wave of voter anger against pension reforms in Britain and the euro zone." }
+              ],
+              answer: "B",
+              explanation: "Paragraphs 1–2 combine rising bond yields, sluggish growth, and AI's threat to labour taxes as a 'mighty hurricane' approaching unprepared tax systems."
+            },
+            {
+              num: 2,
+              prompt: "2. How does the British tax regime create 'perverse incentives' for working parents?",
+              options: [
+                { key: "A", text: "A. It imposes a higher VAT rate on essential childcare items than on luxury consumer goods." },
+                { key: "B", text: "B. It forces self-employed parents to pay 55% more in income taxes than salaried employees." },
+                { key: "C", text: "C. It withdraws valuable childcare subsidies abruptly once a parent's net income hits £100,000." },
+                { key: "D", text: "D. It penalizes workers who contribute excess earnings into their private pension accounts." }
+              ],
+              answer: "C",
+              explanation: "Paragraph 4 explains that crossing £100,000 in net income causes parents to automatically lose free childcare worth thousands of pounds, prompting them to cut hours."
+            },
+            {
+              num: 3,
+              prompt: "3. According to The Economist's calculations, what would happen if AI reduced labour's share of national income by ten points?",
+              options: [
+                { key: "A", text: "A. Rapid corporate profit growth would naturally offset lost payroll taxes across rich countries." },
+                { key: "B", text: "B. Budget deficits in major European economies like Italy would surge dramatically relative to GDP." },
+                { key: "C", text: "C. Government welfare expenditures would decline as automated industries create better jobs." },
+                { key: "D", text: "D. National treasuries would easily close tax loopholes using advanced AI auditing software." }
+              ],
+              answer: "B",
+              explanation: "Paragraph 7 states that Italy's budget deficit would double as a share of GDP, with Germany and France faring little better."
+            },
+            {
+              num: 4,
+              prompt: "4. Why does the author advise against introducing direct wealth taxes like California's proposed levy?",
+              options: [
+                { key: "A", text: "A. They disproportionately burden middle-class savers while leaving billionaire founders untouched." },
+                { key: "B", text: "B. They violate international trade agreements established among member states of the OECD." },
+                { key: "C", text: "C. They are administratively complex and tend to drive wealthy individuals out of the country." },
+                { key: "D", text: "D. They generate negligible revenue compared to raising value-added taxes on basic groceries." }
+              ],
+              answer: "C",
+              explanation: "Paragraph 8 notes wealth taxes backfire 'either because they are too difficult to administer or because they cause rich people to flee.'"
+            },
+            {
+              num: 5,
+              prompt: "5. What specific reform does the author recommend for capital-gains taxes?",
+              options: [
+                { key: "A", text: "A. Abolishing them entirely to encourage domestic investment and prevent capital flight." },
+                { key: "B", text: "B. Raising the top rate while introducing exemptions to protect ordinary investment returns." },
+                { key: "C", text: "C. Applying a flat 5% one-off levy on all capital gains exceeding one billion dollars." },
+                { key: "D", text: "D. Aligning capital-gains tax rates directly with national payroll and employment taxes." }
+              ],
+              answer: "B",
+              explanation: "Paragraph 9 proposes introducing 'a higher headline rate and allowances that exempt normal returns' so supernormal returns are properly taxed."
+            },
+            {
+              num: 6,
+              prompt: "6. Why do politicians consistently avoid undertaking comprehensive tax reform, according to the author?",
+              options: [
+                { key: "A", text: "A. Economic experts remain deeply divided over whether consumption or labour should be taxed." },
+                { key: "B", text: "B. Complex tax codes are legally protected by constitutional provisions in most rich countries." },
+                { key: "C", text: "C. Those disadvantaged by tax changes protest far more vocally than those who benefit from them." },
+                { key: "D", text: "D. International organisations like the OECD actively discourage unilateral changes to VAT rates." }
+              ],
+              answer: "C",
+              explanation: "Paragraph 12 observes that reform is politically difficult because 'The losers will hiss more loudly than the winners will cheer.'"
+            }
+          ],
+          partB: [
+            {
+              num: 7,
+              prompt: "7. Across the OECD, carve-outs and evasion limit consumption tax revenues to just ________________________ of their potential.",
+              accepted: ["58%"],
+              displayAnswer: "58%"
+            },
+            {
+              num: 8,
+              prompt: "8. In the coming years, AI could erode public finances by displacing workers and shrinking ________________________ of GDP.",
+              accepted: ["labour's share", "labours share", "labor's share", "labors share"],
+              displayAnswer: "labour's share"
+            },
+            {
+              num: 9,
+              prompt: "9. Deploying AI agents to examine Britain's 23,000-page tax code could uncover ________________________ of new avoidance strategies.",
+              accepted: ["hundreds"],
+              displayAnswer: "hundreds"
+            },
+            {
+              num: 10,
+              prompt: "10. Ending exemptions on consumption taxes would ensure the state collects more revenue from the spending of ________________________.",
+              accepted: ["the very rich", "very rich"],
+              displayAnswer: "the very rich"
+            }
+          ],
+          partC: {
+            num: 11,
+            instruction: "11. Match each jurisdiction (1–4) with the specific tax feature attributed to it in the passage (A–E). There is ONE extra option.",
+            items: [
+              { id: "1", label: "1. Germany", answer: "E" },
+              { id: "2", label: "2. Belgium", answer: "A" },
+              { id: "3", label: "3. California", answer: "C" },
+              { id: "4", label: "4. Britain", answer: "B" }
+            ],
+            descriptions: [
+              { key: "A", text: "A. Employment taxes account for more than half of the total cost of hiring a worker." },
+              { key: "B", text: "B. Median salaried employees pay substantially higher taxes than self-employed workers." },
+              { key: "C", text: "C. Voters are deciding on a one-off 5% levy targeting residents worth over $1bn." },
+              { key: "D", text: "D. Government bond spreads have returned to levels last seen during the 2012 crisis." },
+              { key: "E", text: "E. Value-added tax on oat milk is more than double the rate charged on cow's milk." }
+            ]
+          },
+          partD: [
+            {
+              num: 12,
+              prompt: "12. Approximately what share of total tax revenue in the OECD is currently raised by taxes on labour?",
+              modelAnswer: "Around half of all revenue."
+            },
+            {
+              num: 13,
+              prompt: "13. How many rich countries still levy direct taxes on fortunes today compared to 1990?",
+              modelAnswer: "Only four rich countries (down from 12 in 1990)."
+            },
+            {
+              num: 14,
+              prompt: "14. What specific luxury purchase by Elon Musk does the author mention to illustrate how higher consumption taxes work?",
+              modelAnswer: "Buying another plane."
+            }
+          ]
+        },
+        {
+          id: 3,
+          tabLabel: "Passage 3",
+          section: "Trump and Kim Jong Un (Page 11)",
+          headline: "MAGA man and Rocketman",
+          rubric: "Don't put Donald Trump and Kim Jong Un in a room together",
+          paragraphs: [
+            "AS LONG AS Donald Trump is president of the United States, North Korea's leader, Kim Jong Un, \"is going to be fine\", says Mr Trump, because \"He respects me and he likes me.\" Other observers are less sanguine. Mr Kim, a hereditary god-king, has between 57 and 120 nuclear bombs, and his gulag state produces enough fissile material for ten to 20 more each year. It also makes short-range missiles that could hit liberal, democratic South Korea and intercontinental ballistic ones that could reach any part of America or Europe.",
+            "Three decades of international efforts have failed to make the North end its nuclear programme (see Asia section). Mr Kim, like his father before him, sees nukes as the best guarantee that he will not be overthrown (and perhaps end up like Muammar Qaddafi, killed by his own subjects). America's war against Iran, which has not yet built a nuclear weapon, surely strengthens that view. So America's official policy—that North Korea should give up its nuclear arms—seems unrealistic. Some think it should be scrapped.",
+            "It is not clear whether Mr Trump is one of them. But it is clear that he would like to see his \"friend\" again, despite their previous three meetings having achieved nothing. This could happen when (and if) Mr Trump attends an Asia-Pacific summit in China on November 18th. Mr Kim might nip across from Pyongyang to meet him. Mr Trump might even become the first sitting American president to visit the hermit kingdom's capital. But Mr Kim has made formal American acceptance of North Korea's nuclear status a precondition for meeting.",
+            "Since North Korea obviously is a nuclear power, would saying so really be so bad? South Korea's president, Lee Jae Myung, favours a \"peace first\" policy, under which talk of denuclearisation is shelved (which is not quite the same thing as recognising the North as a nuclear power, but in practical terms is not far off). This, he believes, would allow progress on smaller, more tractable topics. These could include confidence-building measures such as hotlines and visits, or expanded trade and investment. Perhaps some troops could be pulled back from the border between the two Koreas? Maybe the North could reduce its nuclear stockpile a bit? Or, if America stopped demanding full denuclearisation, might the North stop giving Russia missiles and troops to kill Ukrainians?",
+            "Alas, there are three problems with such a trade. First, it would undermine what is left of the world's nuclear non-proliferation system. If North Korea pays no price for signing up to the non-proliferation treaty and then cheating, other states will take note. Second, Mr Kim is untrustworthy. Whatever deal he signs he is likely to break as soon as it suits him. It is naive to suppose that, in return for nuclear acceptance, he might become less belligerent. Stoking fear of America enables Mr Kim to pose as the protector of the people he oppresses—a crucial part of his domestic propaganda.",
+            "The final problem is Mr Trump. Any deal with North Korea would be fiendishly technical, and America's president is not a details man. If an unprepared Mr Trump were to meet an unctuous Mr Kim, an unthinkably bad deal could follow. Mr Trump might agree to pull out many of the American troops in South Korea who have deterred North Korean attacks since 1953. Far better that he let his friend in Pyongyang carry on liking and respecting him—from a distance."
+          ],
+          partA: [
+            {
+              num: 1,
+              prompt: "1. Why does the author consider America's official policy of North Korean denuclearisation 'unrealistic'?",
+              options: [
+                { key: "A", text: "A. International sanctions have already crippled North Korea's ability to enrich fissile material." },
+                { key: "B", text: "B. Kim Jong Un views nuclear weapons as essential to preventing his regime's violent overthrow." },
+                { key: "C", text: "C. South Korea has formally requested that America allow the North to keep a small deterrent." },
+                { key: "D", text: "D. North Korea's intercontinental missiles are technically incapable of reaching targets outside Asia." }
+              ],
+              answer: "B",
+              explanation: "Paragraph 2 states that Mr Kim sees nukes as the best guarantee against being overthrown and killed like Muammar Qaddafi."
+            },
+            {
+              num: 2,
+              prompt: "2. How has America's conflict with Iran affected Kim Jong Un's strategic outlook?",
+              options: [
+                { key: "A", text: "A. It has convinced him to enter immediate peace talks to avoid suffering similar air strikes." },
+                { key: "B", text: "B. It has reinforced his conviction that possessing nuclear arms deters foreign-backed regime change." },
+                { key: "C", text: "C. It has prompted him to divert missiles and troops away from Russia to aid Iranian forces." },
+                { key: "D", text: "D. It has led him to demand financial compensation from Washington before attending any summit." }
+              ],
+              answer: "B",
+              explanation: "Paragraph 2 notes that America's war against Iran, which had not yet built a nuclear weapon, surely strengthens Mr Kim's belief in nuclear deterrence."
+            },
+            {
+              num: 3,
+              prompt: "3. What distinguishes South Korean President Lee Jae Myung's 'peace first' policy from Kim Jong Un's precondition?",
+              options: [
+                { key: "A", text: "A. Mr Lee insists on immediate, verifiable nuclear disarmament before discussing trade or hotlines." },
+                { key: "B", text: "B. Mr Lee proposes postponing denuclearisation talks rather than officially recognising nuclear status." },
+                { key: "C", text: "C. Mr Lee demands that North Korea withdraw its troops from Ukraine prior to any diplomacy." },
+                { key: "D", text: "D. Mr Lee wants to replace all American troops in South Korea with a regional peacekeeping force." }
+              ],
+              answer: "B",
+              explanation: "Paragraph 4 explains that shelving denuclearisation talks under Mr Lee's policy 'is not quite the same thing as recognising the North as a nuclear power.'"
+            },
+            {
+              num: 4,
+              prompt: "4. Why does the author argue that accepting North Korea's nuclear status would not make Mr Kim less belligerent?",
+              options: [
+                { key: "A", text: "A. North Korea's military generals would overthrow Mr Kim if he abandoned his hostile posture." },
+                { key: "B", text: "B. Manufacturing anti-American fear is vital for Mr Kim to justify domestic oppression as protection." },
+                { key: "C", text: "C. China and Russia would cut off vital economic aid if Pyongyang improved ties with Washington." },
+                { key: "D", text: "D. North Korea's economy depends entirely on selling ballistic missiles to rogue states worldwide." }
+              ],
+              answer: "B",
+              explanation: "Paragraph 5 states that stoking fear of America allows Mr Kim to pose as the protector of the people he oppresses, which is central to his domestic propaganda."
+            },
+            {
+              num: 5,
+              prompt: "5. What specific danger does the author associate with Donald Trump's personal negotiating approach?",
+              options: [
+                { key: "A", text: "A. His aggressive rhetoric could inadvertently provoke Kim Jong Un into launching a missile strike." },
+                { key: "B", text: "B. His lack of technical mastery could lead him to make dangerous concessions on US troops." },
+                { key: "C", text: "C. His insistence on rigid diplomatic protocols would cause talks in Pyongyang to fail instantly." },
+                { key: "D", text: "D. His close alignment with South Korean leaders would prevent him from offering trade incentives." }
+              ],
+              answer: "B",
+              explanation: "Paragraph 6 warns that Mr Trump is 'not a details man' and could be flattered into agreeing to pull out many US troops stationed in South Korea."
+            },
+            {
+              num: 6,
+              prompt: "6. What is the author's overarching conclusion regarding future diplomacy between Mr Trump and Mr Kim?",
+              options: [
+                { key: "A", text: "A. Mr Trump should visit Pyongyang in November to sign a limited arms-control agreement." },
+                { key: "B", text: "B. Mr Trump should avoid face-to-face meetings with Mr Kim and maintain diplomatic distance." },
+                { key: "C", text: "C. Mr Trump should formally recognize North Korea's nuclear status to end its aid to Russia." },
+                { key: "D", text: "D. Mr Trump should delegate all nuclear negotiations entirely to South Korea's new president." }
+              ],
+              answer: "B",
+              explanation: "Both the rubric ('Don't put Donald Trump and Kim Jong Un in a room together') and final sentence urge Mr Trump to keep his distance."
+            }
+          ],
+          partB: [
+            {
+              num: 7,
+              prompt: "7. North Korea currently possesses between 57 and 120 nuclear bombs and produces enough ________________________ for ten to 20 more annually.",
+              accepted: ["fissile material"],
+              displayAnswer: "fissile material"
+            },
+            {
+              num: 8,
+              prompt: "8. Kim Jong Un fears suffering a fate similar to ________________________, who was killed by his own citizens.",
+              accepted: ["muammar qaddafi", "qaddafi"],
+              displayAnswer: "Muammar Qaddafi"
+            },
+            {
+              num: 9,
+              prompt: "9. Before agreeing to another summit, Mr Kim has demanded formal ________________________ of North Korea's nuclear status.",
+              accepted: ["american acceptance"],
+              displayAnswer: "American acceptance"
+            },
+            {
+              num: 10,
+              prompt: "10. Rewarding North Korea after it cheated on the non-proliferation treaty would severely undermine the global ________________________.",
+              accepted: ["nuclear non-proliferation system", "non-proliferation system"],
+              displayAnswer: "nuclear non-proliferation system"
+            }
+          ],
+          partC: {
+            num: 11,
+            instruction: "11. Match each political leader or entity (1–4) with the position or role described in the passage (A–E). There is ONE extra option.",
+            items: [
+              { id: "1", label: "1. Donald Trump", answer: "D" },
+              { id: "2", label: "2. Lee Jae Myung", answer: "A" },
+              { id: "3", label: "3. Kim Jong Un", answer: "B" },
+              { id: "4", label: "4. US troops in South Korea", answer: "C" }
+            ],
+            descriptions: [
+              { key: "A", text: "A. Advocates shelving denuclearisation talks to pursue smaller, confidence-building measures." },
+              { key: "B", text: "B. Relies on stoking anti-American hostility to sustain domestic propaganda as a national protector." },
+              { key: "C", text: "C. Have successfully deterred North Korean military aggression since the year 1953." },
+              { key: "D", text: "D. Believes personal warmth from Pyongyang guarantees peace despite three fruitless prior summits." },
+              { key: "E", text: "E. Has formally agreed to halt all ballistic missile shipments to Russia in exchange for sanctions relief." }
+            ]
+          },
+          partD: [
+            {
+              num: 12,
+              prompt: "12. When and where might Donald Trump and Kim Jong Un potentially meet later this year?",
+              modelAnswer: "In China (or Pyongyang) on November 18th."
+            },
+            {
+              num: 13,
+              prompt: "13. Name two 'tractable topics' that South Korea's president hopes to advance under his 'peace first' policy.",
+              modelAnswer: "Hotlines, visits, expanded trade, investment, or border troop pullbacks (any two)."
+            },
+            {
+              num: 14,
+              prompt: "14. What major military concession does the author fear an unprepared Mr Trump might make during a summit?",
+              modelAnswer: "Pulling out many American troops stationed in South Korea."
+            }
+          ]
+        },
+        {
+          id: 4,
+          tabLabel: "Passage 4",
+          section: "China's economy (Pages 11–12)",
+          headline: "Two cheers for the six networks",
+          rubric: "China's big infrastructure push will help itself and the world. But it must still do more to lift consumption",
+          paragraphs: [
+            "THREE YEARS ago this newspaper explored the voguish notion of \"Peak China\": the idea that the second-biggest economy in the world might stop gaining ground on the first. Judging by the headlines since, that scenario now looks quaint. China has wowed the world with its electric cars, dancing robots and choreographed drones. The country won its latest trade war with America and plans to lead the next industrial revolution. The red-carpet reception enjoyed by China's leader, Xi Jinping, in Washington in September was welcomed back home as due recognition of the country's equal stature.",
+            "But if you check the macroeconomic figures, the thesis looks intact. Rather than overshooting projections made in 2023, China's economy has undershot them. Then, forecasters expected GDP to be 80% of America's by now, when converted into dollars at market exchange rates. Instead, it is still only two-thirds. Catch-up has indeed ground to a halt.",
+            "This is the context in which the government is making a big, new infrastructure push. As we report (see Briefing), China plans to spend about 25trn yuan ($3.7trn) over five years on what it calls the \"six networks\": electricity, computing, communications, logistics, water and pipelines. This is a vast sum, equivalent to 3% of its cumulative GDP over the next five years. If the spending is front-loaded, it will provide a welcome boost to China's economy and the world's.",
+            "But what will it buy? Economists will groan at the thought of more steel and concrete. China is well known for its white elephants and vaulting bridges to nowhere. Yet the six-networks project is better judged. One aim is to build the upstream infrastructure for a superintelligent economy. Another is to \"back-fill\" some of the urban infrastructure, such as flood defences, that fell behind the rapid growth of its cities.",
+            "The push is also well timed. One reason China has not closed the gap with America is the chronic weakness of domestic demand—the spending of China's households, firms and government. The spending shortfall has put downward pressure on its currency and prices. As a consequence, China has become worryingly dependent on foreigners to buy its goods, even as it boasts of its technological self-reliance.",
+            "The problem stems from a high household saving rate and a five-year slump in home-building. It also reflects a recent and alarming wobble in manufacturing and infrastructure investment. Firms hesitate to expand capacity because they worry about cut-throat competition for reluctant consumers. Local officials meanwhile seem preoccupied with tightening their belts ahead of a big Communist Party reshuffle.",
+            "The best response would be to fix the property market and liberate the consumer through more generous pensions and child benefits. Policymakers introduced baby bonuses last year and have inched up rural pensions. On September 29th they announced a mortgage subsidy for first-time buyers of small flats. These measures are, however, too limited to restore morale or stabilise housing prices. They must do more.",
+            "In the meantime, the six networks should give growth a welcome boost. Investment, when it bears fruit, adds to a country's productive capacity. But before then, it adds to demand, lifting wages and absorbing goods otherwise destined for overseas markets. All else equal, the extra spending will thereby shrink China's vast trade surplus.",
+            "The six networks should waste less than past infrastructure programmes. Local officials are on a tighter leash. Many of the projects will upgrade rather than expand existing structures. The spending will also be financed differently. Past splurges relied on local-government land sales and risky off-balance-sheet borrowing. This time more money will come from long-term bonds, loans from state-directed \"policy banks\" and investment by state-owned enterprises, such as China Mobile.",
+            "China's investment boom after the global financial crisis helped narrow its external surplus from 10% of GDP in 2007 to 1.5% ten years later. By reviving growth and keeping deflation at bay, the latest push should ensure that \"peak China\" remains some way off. By increasing domestic demand, it could ensure that a peak in China's trade surplus is closer to hand."
+          ],
+          partA: [
+            {
+              num: 1,
+              prompt: "1. Why does the author conclude that the 'Peak China' thesis remains intact despite China's technological achievements?",
+              options: [
+                { key: "A", text: "A. China's manufacturing sector has fallen behind America in electric vehicles and robotics." },
+                { key: "B", text: "B. China's GDP in dollar terms has stalled at two-thirds of America's rather than reaching 80%." },
+                { key: "C", text: "C. China suffered a decisive defeat in its most recent trade war with the United States." },
+                { key: "D", text: "D. China's leadership was denied diplomatic recognition during Xi Jinping's visit to Washington." }
+              ],
+              answer: "B",
+              explanation: "Paragraph 2 points out that forecasters expected China's dollar GDP to reach 80% of America's, whereas it remains at two-thirds."
+            },
+            {
+              num: 2,
+              prompt: "2. How does the 'six networks' programme differ in focus from China's notorious past 'white elephant' projects?",
+              options: [
+                { key: "A", text: "A. It concentrates exclusively on constructing high-speed railways across sparsely populated provinces." },
+                { key: "B", text: "B. It prioritizes digital infrastructure and essential urban upgrades over redundant construction." },
+                { key: "C", text: "C. It delegates full spending authority to local officials without central government oversight." },
+                { key: "D", text: "D. It relies entirely on private foreign investment rather than state-backed financial institutions." }
+              ],
+              answer: "B",
+              explanation: "Paragraphs 4 and 9 explain that the scheme builds upstream infrastructure for a superintelligent economy, back-fills urban flood defences, and upgrades existing structures."
+            },
+            {
+              num: 3,
+              prompt: "3. What macroeconomic imbalance has made China overly reliant on foreign export markets?",
+              options: [
+                { key: "A", text: "A. A chronic shortfall in domestic spending caused by high household savings and a property slump." },
+                { key: "B", text: "B. A rapid surge in consumer inflation that has priced Chinese households out of domestic goods." },
+                { key: "C", text: "C. An acute shortage of industrial manufacturing capacity across China's coastal export hubs." },
+                { key: "D", text: "D. A sharp appreciation of the Chinese currency that has made imported goods artificially cheap." }
+              ],
+              answer: "A",
+              explanation: "Paragraphs 5–6 explain that weak domestic demand stemming from high saving rates and a five-year slump in home-building has made China dependent on foreign buyers."
+            },
+            {
+              num: 4,
+              prompt: "4. What is the author's assessment of Beijing's recent measures to stimulate household consumption?",
+              options: [
+                { key: "A", text: "A. They have successfully stabilized housing prices and restored consumer confidence nationwide." },
+                { key: "B", text: "B. They are overly focused on wealthy urban homeowners while ignoring rural pensioners." },
+                { key: "C", text: "C. They are too modest in scale to revive consumer morale or fix the property market." },
+                { key: "D", text: "D. They will trigger runaway inflation unless paired with immediate interest-rate increases." }
+              ],
+              answer: "C",
+              explanation: "Paragraph 7 states that baby bonuses, slight increases in rural pensions, and small-flat mortgage subsidies are 'too limited to restore morale or stabilise housing prices.'"
+            },
+            {
+              num: 5,
+              prompt: "5. How will the 'six networks' investment affect China's relationship with the global economy?",
+              options: [
+                { key: "A", text: "A. It will widen China's trade surplus by subsidizing cheap exports to Western markets." },
+                { key: "B", text: "B. It will reduce China's external surplus by boosting domestic wages and absorbing goods." },
+                { key: "C", text: "C. It will sever China's reliance on imported raw materials by achieving total self-sufficiency." },
+                { key: "D", text: "D. It will force foreign central banks to devalue their currencies against the Chinese yuan." }
+              ],
+              answer: "B",
+              explanation: "Paragraph 8 notes that the investment adds to domestic demand, lifting wages and absorbing goods otherwise exported, thereby shrinking China's trade surplus."
+            },
+            {
+              num: 6,
+              prompt: "6. How will the financing of the 'six networks' differ from China's previous infrastructure splurges?",
+              options: [
+                { key: "A", text: "A. It will depend heavily on municipal land auctions and off-balance-sheet local borrowing." },
+                { key: "B", text: "B. It will shift toward long-term bonds, policy-bank loans, and state-owned enterprises." },
+                { key: "C", text: "C. It will be funded primarily through new wealth taxes levied on technology billionaires." },
+                { key: "D", text: "D. It will rely on international development grants from the World Bank and Asian lenders." }
+              ],
+              answer: "B",
+              explanation: "Paragraph 9 contrasts past reliance on land sales and off-balance-sheet borrowing with new financing via long-term bonds, policy banks, and state-owned enterprises."
+            }
+          ],
+          partB: [
+            {
+              num: 7,
+              prompt: "7. China plans to invest roughly 25trn yuan over five years, a sum equal to ________________________ of its cumulative GDP.",
+              accepted: ["3%"],
+              displayAnswer: "3%"
+            },
+            {
+              num: 8,
+              prompt: "8. One objective of the scheme is to 'back-fill' lagging municipal infrastructure, such as ________________________.",
+              accepted: ["flood defences", "flood defenses"],
+              displayAnswer: "flood defences"
+            },
+            {
+              num: 9,
+              prompt: "9. Private companies are reluctant to expand capacity because they fear ________________________ for hesitant consumers.",
+              accepted: ["cut-throat competition", "cutthroat competition"],
+              displayAnswer: "cut-throat competition"
+            },
+            {
+              num: 10,
+              prompt: "10. After the global financial crisis, China's investment boom reduced its external surplus from 10% of GDP to ________________________ a decade later.",
+              accepted: ["1.5%", "1.5% of gdp"],
+              displayAnswer: "1.5% (of GDP)"
+            }
+          ],
+          partC: {
+            num: 11,
+            instruction: "11. Match each economic factor or policy (1–4) with its consequence described in the passage (A–E). There is ONE extra option.",
+            items: [
+              { id: "1", label: "1. Weak domestic spending", answer: "B" },
+              { id: "2", label: "2. Upcoming Communist Party reshuffle", answer: "A" },
+              { id: "3", label: "3. Front-loaded infrastructure spending", answer: "D" },
+              { id: "4", label: "4. Tighter central oversight of local officials", answer: "C" }
+            ],
+            descriptions: [
+              { key: "A", text: "A. Prompts local bureaucrats to restrict spending and tighten their belts." },
+              { key: "B", text: "B. Puts downward pressure on China's currency and domestic price levels." },
+              { key: "C", text: "C. Ensures fewer resources are wasted on vanity projects and bridges to nowhere." },
+              { key: "D", text: "D. Delivers an immediate stimulus to both Chinese and global economic growth." },
+              { key: "E", text: "E. Forces state-owned enterprises like China Mobile to sell off overseas assets." }
+            ]
+          },
+          partD: [
+            {
+              num: 12,
+              prompt: "12. List all six sectors included in China's 'six networks' infrastructure plan.",
+              modelAnswer: "Electricity, computing, communications, logistics, water, and pipelines."
+            },
+            {
+              num: 13,
+              prompt: "13. Name two specific policy steps China has recently taken to support households or homebuyers.",
+              modelAnswer: "Baby bonuses, higher rural pensions, and first-time mortgage subsidies (any two)."
+            },
+            {
+              num: 14,
+              prompt: "14. According to the final paragraph, what two macroeconomic goals will the latest push achieve domestically?",
+              modelAnswer: "Reviving economic growth and keeping deflation at bay."
+            }
+          ]
+        },
+        {
+          id: 5,
+          tabLabel: "Passage 5",
+          section: "Mirror life (Page 12)",
+          headline: "Dark reflections",
+          rubric: "Mirror life threatens to be dangerous. Regulators must act before it becomes real",
+          paragraphs: [
+            "SYNTHETIC BIOLOGY is moving fast and artificial intelligence is turbocharging it. Soon scientists may be able to create whole cells from scratch. This could allow the AI-assisted exploration of completely unnatural biochemistries.",
+            "One such is mirror life. Many organic molecules come in two asymmetrical forms, like your hands. Amino acids and sugars can in theory take on both a left- and right-handed form which cannot be superimposed. In nature, organisms generally contain only one of those forms for each molecule. However, an artificial cell could have its molecules' handedness reversed. That could shed light on reasons behind handedness. Perhaps the anti-molecules may turn out to be valuable as drugs, say.",
+            "Yet any potential benefits pale beside the threats. Immune systems may not recognise mirror bacteria, in the way that a glove will not fit the wrong hand. Mirror bacteria may therefore become wildly pathogenic. Because viruses and predatory amoebas that keep natural pathogens in check may be unable to control them, they could ravage ecosystems. If mirror life escaped from the lab, it would be impossible to recall.",
+            "Luckily, unlike many past technologies, there is still time to put controls in place. Governments and scientists must act now. Some biologists are already calling for pre-emptive measures (see Science & technology section). This has echoes of the Asilomar meeting of (mostly Western) biotechnologists 51 years ago that set voluntary safety guidelines for genetic engineering. But today's practitioners recognise that would not be enough. Biotech is now vastly larger, more capable, more profitable and more international than it was then. China is a force.",
+            "The first necessity is for all countries capable of the research to agree not to fund it, and to ban public and private work leading in this direction—and to do both today, well before synthetic cells are possible. Next comes detecting and stopping mavericks who try to create mirror life furtively. This requires bolstering the system of monitoring and reporting fishy orders placed with biochemicals suppliers. Requests for opposite-handed molecules must be reported alongside the current screening for DNA sequences that might form parts of pathogens. Publicly available AI models should have guardrails to stop them being used for mirror biochemistry. Last, in case mirror life does ever escape containment, bio-surveillance tests must be developed to pick out wrong-handed molecules in the wild and sound a warning.",
+            "Rational state actors, or even terrorists with earthly objectives, are unlikely to create mirror life deliberately as a weapon, because once it had been released it would be uncontrollable. Companies have even less reason to dabble in an outlawed market. And if some opposite-handed molecule had black-market value as a recreational drug, criminal enterprises have no interest in letting loose something that could wipe out their customers.",
+            "Irrational actors exist, as the Japanese found out when Aum Shinrikyo, a doomsday cult, tried to build bioweapons. But the more countermeasures are in place, the easier such psychopaths are to stop. No one can know where the advent of synthetic cells will lead. If humanity cannot deal in advance with a threat when everyone's interests are aligned, it cannot hope to tackle the unknown unknowns of the future."
+          ],
+          partA: [
+            {
+              num: 1,
+              prompt: "1. What defines 'mirror life' in the context of synthetic biology?",
+              options: [
+                { key: "A", text: "A. Digital simulations of living cells created entirely inside quantum supercomputers." },
+                { key: "B", text: "B. Artificial organisms constructed from organic molecules with reversed asymmetrical forms." },
+                { key: "C", text: "C. Genetically modified bacteria designed to replicate human immune responses in laboratories." },
+                { key: "D", text: "D. Naturally occurring deep-sea microbes capable of surviving without carbon or oxygen." }
+              ],
+              answer: "B",
+              explanation: "Paragraph 2 explains that mirror life involves artificial cells whose organic molecules (such as amino acids and sugars) have their asymmetrical 'handedness' reversed."
+            },
+            {
+              num: 2,
+              prompt: "2. Why could mirror bacteria pose a catastrophic threat to human health and natural ecosystems?",
+              options: [
+                { key: "A", text: "A. They would rapidly mutate into sentient organisms capable of resisting antibiotics." },
+                { key: "B", text: "B. Immune systems and natural predators would fail to recognise or control them." },
+                { key: "C", text: "C. They would consume atmospheric oxygen at a rate that suffocates terrestrial life." },
+                { key: "D", text: "D. They would bond with ordinary viruses to create indestructible hybrid superbugs." }
+              ],
+              answer: "B",
+              explanation: "Paragraph 3 warns that immune systems would not recognise mirror bacteria, and viruses and predatory amoebas would be unable to keep them in check."
+            },
+            {
+              num: 3,
+              prompt: "3. Why would voluntary guidelines like those from the 1975 Asilomar meeting be insufficient today?",
+              options: [
+                { key: "A", text: "A. Modern geneticists have rejected all forms of government oversight and peer review." },
+                { key: "B", text: "B. Biotechnology has become far larger, more lucrative, and more globally dispersed." },
+                { key: "C", text: "C. Synthetic cells have already been mass-produced by private pharmaceutical companies." },
+                { key: "D", text: "D. International treaties explicitly prohibit countries from regulating private research." }
+              ],
+              answer: "B",
+              explanation: "Paragraph 4 notes that biotech is now 'vastly larger, more capable, more profitable and more international than it was then,' with China also a major force."
+            },
+            {
+              num: 4,
+              prompt: "4. Which measure does the author recommend to prevent rogue scientists from secretly building mirror life?",
+              options: [
+                { key: "A", text: "A. Confiscating all laboratory equipment capable of sequencing natural human DNA." },
+                { key: "B", text: "B. Requiring biochemical suppliers to report suspicious orders for opposite-handed molecules." },
+                { key: "C", text: "C. Shutting down all publicly accessible artificial-intelligence models across the world." },
+                { key: "D", text: "D. Restricting university biology degrees exclusively to citizens of allied Western nations." }
+              ],
+              answer: "B",
+              explanation: "Paragraph 5 recommends bolstering monitoring systems so biochemical suppliers report fishy orders for opposite-handed molecules alongside DNA sequence screening."
+            },
+            {
+              num: 5,
+              prompt: "5. Why does the author believe rational governments, corporations, and criminal gangs would avoid developing mirror life?",
+              options: [
+                { key: "A", text: "A. The financial cost of synthesizing reversed amino acids exceeds global defence budgets." },
+                { key: "B", text: "B. The resulting organisms would be uncontrollable and destroy their own users or territories." },
+                { key: "C", text: "C. International courts have already imposed mandatory death penalties for biological research." },
+                { key: "D", text: "D. Existing vaccines can effortlessly neutralize any synthetic pathogen within hours." }
+              ],
+              answer: "B",
+              explanation: "Paragraph 6 argues that once released, mirror life would be uncontrollable, making it useless as a weapon and self-destructive for criminal enterprises."
+            },
+            {
+              num: 6,
+              prompt: "6. What broader lesson does the author draw at the end of the passage?",
+              options: [
+                { key: "A", text: "A. Scientific progress in synthetic biology should be halted permanently to protect nature." },
+                { key: "B", text: "B. Failing to prevent a universally agreed danger bodes poorly for future unforeseen threats." },
+                { key: "C", text: "C. Doomsday cults represent a far greater existential peril than state-sponsored weapons." },
+                { key: "D", text: "D. Artificial intelligence must be banned from all medical and pharmaceutical research." }
+              ],
+              answer: "B",
+              explanation: "Paragraph 7 concludes that if humanity cannot act in advance when everyone's interests align, it cannot hope to tackle future 'unknown unknowns'."
+            }
+          ],
+          partB: [
+            {
+              num: 7,
+              prompt: "7. Rapid progress in synthetic biology is currently being accelerated by ________________________.",
+              accepted: ["artificial intelligence", "ai"],
+              displayAnswer: "artificial intelligence"
+            },
+            {
+              num: 8,
+              prompt: "8. Although anti-molecules might prove useful as ________________________, their potential benefits are dwarfed by the risks.",
+              accepted: ["drugs"],
+              displayAnswer: "drugs"
+            },
+            {
+              num: 9,
+              prompt: "9. Open-source AI models must be equipped with ________________________ to prevent their misuse in mirror biochemistry.",
+              accepted: ["guardrails"],
+              displayAnswer: "guardrails"
+            },
+            {
+              num: 10,
+              prompt: "10. In case containment fails, scientists need to create ________________________ capable of detecting wrong-handed molecules in nature.",
+              accepted: ["bio-surveillance tests", "biosurveillance tests"],
+              displayAnswer: "bio-surveillance tests"
+            }
+          ],
+          partC: {
+            num: 11,
+            instruction: "11. Match each actor or historical event (1–4) with its significance in the passage (A–E). There is ONE extra option.",
+            items: [
+              { id: "1", label: "1. The Asilomar meeting", answer: "C" },
+              { id: "2", label: "2. Aum Shinrikyo", answer: "B" },
+              { id: "3", label: "3. Criminal enterprises", answer: "D" },
+              { id: "4", label: "4. Predatory amoebas and viruses", answer: "A" }
+            ],
+            descriptions: [
+              { key: "A", text: "A. Serve as natural checks on ordinary pathogens but would likely fail against mirror bacteria." },
+              { key: "B", text: "B. Demonstrates that irrational fanatics will attempt to develop devastating biological weapons." },
+              { key: "C", text: "C. Set voluntary safety standards for genetic engineering 51 years ago." },
+              { key: "D", text: "D. Have no commercial incentive to release an uncontrollable agent that kills their customers." },
+              { key: "E", text: "E. Successfully developed the first synthetic mirror-image cells in a Japanese laboratory." }
+            ]
+          },
+          partD: [
+            {
+              num: 12,
+              prompt: "12. Name two types of organic molecules mentioned in the text that can theoretically exist in left- and right-handed forms.",
+              modelAnswer: "Amino acids and sugars."
+            },
+            {
+              num: 13,
+              prompt: "13. What are the very first two regulatory actions all capable nations must take right now?",
+              modelAnswer: "Agree not to fund it and ban all research."
+            },
+            {
+              num: 14,
+              prompt: "14. Why would it be impossible to fix the problem if mirror life ever escaped from a laboratory?",
+              modelAnswer: "Once released, mirror life would be impossible to recall."
+            }
+          ]
+        }
+      ];
+
+      /* =====================================================================
+         2. SAFE LOCALSTORAGE HANDLING & APPLICATION STATE
+         ===================================================================== */
+      const STORAGE_KEY = "reading_comp_studio_v1";
+      let storageAvailable = true;
+
+      function checkStorage() {
+        try {
+          const testKey = "__test_storage__";
+          window.localStorage.setItem(testKey, "1");
+          window.localStorage.removeItem(testKey);
+          return true;
+        } catch (e) {
+          return false;
+        }
+      }
+
+      storageAvailable = checkStorage();
+      if (!storageAvailable) {
+        document.getElementById("storageWarning").classList.add("visible");
+      }
+
+      function createDefaultPassageState() {
+        return {
+          partA: {},
+          partB: {},
+          partC: {},
+          partD: {},
+          partDSelfAssess: {},
+          submitted: false,
+          showAllKey: false,
+          highlights: [],
+          notes: ""
+        };
+      }
+
+      let appState = {
+        activePassageId: 1,
+        fontSize: 16.5,
+        passages: {}
+      };
+
+      PASSAGES_DATA.forEach(p => {
+        appState.passages[p.id] = createDefaultPassageState();
+      });
+
+      function loadState() {
+        if (!storageAvailable) return;
+        try {
+          const raw = window.localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === "object") {
+            if (typeof parsed.activePassageId === "number") {
+              appState.activePassageId = parsed.activePassageId;
+            }
+            if (typeof parsed.fontSize === "number") {
+              appState.fontSize = parsed.fontSize;
+            }
+            if (parsed.passages && typeof parsed.passages === "object") {
+              PASSAGES_DATA.forEach(p => {
+                if (parsed.passages[p.id]) {
+                  appState.passages[p.id] = Object.assign(
+                    createDefaultPassageState(),
+                    parsed.passages[p.id]
+                  );
+                }
+              });
+            }
+          }
+        } catch (e) {
+          // Fallback safely to default state
+        }
+      }
+
+      function saveState() {
+        if (!storageAvailable) return;
+        try {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+        } catch (e) {
+          // Ignore quota or blocked errors silently after initial warning
+        }
+      }
+
+      loadState();
+
+      /* =====================================================================
+         3. TIMER LOGIC (OPTIONAL TOGGLEABLE COUNTDOWN)
+         ===================================================================== */
+      let timerSeconds = 20 * 60;
+      let timerRunning = false;
+      let timerHidden = false;
+      let timerInterval = null;
+
+      const timerDisplayEl = document.getElementById("timerDisplay");
+      const toggleTimerStartBtn = document.getElementById("toggleTimerStartBtn");
+      const toggleTimerVisBtn = document.getElementById("toggleTimerVisBtn");
+
+      function formatTime(sec) {
+        const m = Math.floor(sec / 60);
+        const s = sec % 60;
+        return String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
+      }
+
+      function updateTimerUI() {
+        if (timerHidden) {
+          timerDisplayEl.textContent = "Hidden";
+          timerDisplayEl.classList.add("hidden-timer");
+          toggleTimerVisBtn.textContent = "Show";
+        } else {
+          timerDisplayEl.textContent = formatTime(timerSeconds);
+          timerDisplayEl.classList.remove("hidden-timer");
+          toggleTimerVisBtn.textContent = "Hide";
+        }
+        toggleTimerStartBtn.textContent = timerRunning ? "Pause" : "Start";
+      }
+
+      toggleTimerStartBtn.addEventListener("click", () => {
+        if (timerRunning) {
+          clearInterval(timerInterval);
+          timerRunning = false;
+        } else {
+          if (timerSeconds <= 0) timerSeconds = 20 * 60;
+          timerRunning = true;
+          timerInterval = setInterval(() => {
+            if (timerSeconds > 0) {
+              timerSeconds--;
+              updateTimerUI();
+            } else {
+              clearInterval(timerInterval);
+              timerRunning = false;
+              updateTimerUI();
+            }
+          }, 1000);
+        }
+        updateTimerUI();
+      });
+
+      toggleTimerVisBtn.addEventListener("click", () => {
+        timerHidden = !timerHidden;
+        updateTimerUI();
+      });
+
+      /* =====================================================================
+         4. HELPER FUNCTIONS (WORD COUNT, NORMALIZATION, SAFE DOM)
+         ===================================================================== */
+      function countWords(str) {
+        const trimmed = (str || "").trim();
+        if (!trimmed) return 0;
+        return trimmed.split(/\s+/).length;
+      }
+
+      function normalizeAnswer(str) {
+        return (str || "")
+          .trim()
+          .toLowerCase()
+          .replace(/^["'“”‘’]+|["'“”‘’]+$/g, "")
+          .replace(/\s+/g, " ");
+      }
+
+      function getAnsweredCount(passageObj, pState) {
+        let count = 0;
+        // Part A: 6 questions
+        passageObj.partA.forEach(q => {
+          if (pState.partA[q.num]) count++;
+        });
+        // Part B: 4 questions
+        passageObj.partB.forEach(q => {
+          if ((pState.partB[q.num] || "").trim().length > 0) count++;
+        });
+        // Part C: 1 composite question (counts as answered if all 4 items matched)
+        const allMatched = passageObj.partC.items.every(it => Boolean(pState.partC[it.id]));
+        if (allMatched) count++;
+        // Part D: 3 questions
+        passageObj.partD.forEach(q => {
+          if ((pState.partD[q.num] || "").trim().length > 0) count++;
+        });
+        return count;
+      }
+
+      /* =====================================================================
+         5. RENDERING ENGINE (SAFE DOM MANIPULATION ONLY)
+         ===================================================================== */
+      const tabsNav = document.querySelector(".passage-tabs");
+      const progressTrackerEl = document.getElementById("progressTracker");
+      const passageSectionEl = document.getElementById("passageSection");
+      const passageHeadlineEl = document.getElementById("passageHeadline");
+      const passageRubricEl = document.getElementById("passageRubric");
+      const passageBodyEl = document.getElementById("passageBody");
+      const passageNotesInput = document.getElementById("passageNotesInput");
+
+      const partAContainer = document.getElementById("partAContainer");
+      const partBContainer = document.getElementById("partBContainer");
+      const partCContainer = document.getElementById("partCContainer");
+      const partDContainer = document.getElementById("partDContainer");
+
+      const scoreSummaryBox = document.getElementById("scoreSummaryBox");
+      const autoScoreText = document.getElementById("autoScoreText");
+      const totalScoreText = document.getElementById("totalScoreText");
+      const scoreBreakdownText = document.getElementById("scoreBreakdownText");
+      const toggleAnswerKeyBtn = document.getElementById("toggleAnswerKeyBtn");
+
+      function renderTabs() {
+        tabsNav.textContent = "";
+        PASSAGES_DATA.forEach(p => {
+          const pState = appState.passages[p.id];
+          const answered = getAnsweredCount(p, pState);
+          const isSelected = p.id === appState.activePassageId;
+
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "tab-btn";
+          btn.setAttribute("role", "tab");
+          btn.setAttribute("aria-selected", isSelected ? "true" : "false");
+
+          const labelSpan = document.createElement("span");
+          labelSpan.textContent = p.tabLabel;
+
+          const badgeSpan = document.createElement("span");
+          badgeSpan.className = "tab-badge";
+          badgeSpan.textContent = `${answered}/14`;
+
+          btn.appendChild(labelSpan);
+          btn.appendChild(badgeSpan);
+
+          btn.addEventListener("click", () => {
+            appState.activePassageId = p.id;
+            saveState();
+            renderAll();
+            document.querySelector(".left-pane").scrollTop = 0;
+            document.querySelector(".right-pane").scrollTop = 0;
+          });
+
+          tabsNav.appendChild(btn);
+        });
+      }
+
+      function updateProgressHeader() {
+        const currentPassage = PASSAGES_DATA.find(p => p.id === appState.activePassageId);
+        const pState = appState.passages[currentPassage.id];
+        const count = getAnsweredCount(currentPassage, pState);
+        progressTrackerEl.textContent = `Answered: ${count}/14`;
+        renderTabs();
+      }
+
+      function applyFontSize() {
+        document.documentElement.style.setProperty("--passage-font-size", `${appState.fontSize}px`);
+      }
+
+      function renderPassage() {
+        const currentPassage = PASSAGES_DATA.find(p => p.id === appState.activePassageId);
+        const pState = appState.passages[currentPassage.id];
+
+        passageSectionEl.textContent = currentPassage.section;
+        passageHeadlineEl.textContent = currentPassage.headline;
+        passageRubricEl.textContent = currentPassage.rubric;
+
+        passageBodyEl.textContent = "";
+        currentPassage.paragraphs.forEach((paraText, idx) => {
+          const pEl = document.createElement("p");
+          pEl.className = "passage-paragraph";
+          pEl.setAttribute("tabindex", "0");
+          pEl.setAttribute("role", "button");
+          pEl.setAttribute("aria-pressed", pState.highlights.includes(idx) ? "true" : "false");
+          if (pState.highlights.includes(idx)) {
+            pEl.classList.add("highlighted");
+          }
+
+          const numSpan = document.createElement("span");
+          numSpan.className = "para-num";
+          numSpan.textContent = `[¶${idx + 1}]`;
+
+          const textNode = document.createTextNode(paraText);
+
+          pEl.appendChild(numSpan);
+          pEl.appendChild(textNode);
+
+          const toggleHighlight = () => {
+            const pos = pState.highlights.indexOf(idx);
+            if (pos === -1) {
+              pState.highlights.push(idx);
+            } else {
+              pState.highlights.splice(pos, 1);
+            }
+            saveState();
+            renderPassage();
+          };
+
+          pEl.addEventListener("click", toggleHighlight);
+          pEl.addEventListener("keydown", e => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              toggleHighlight();
+            }
+          });
+
+          passageBodyEl.appendChild(pEl);
+        });
+
+        passageNotesInput.value = pState.notes || "";
+      }
+
+      function renderQuestions() {
+        const currentPassage = PASSAGES_DATA.find(p => p.id === appState.activePassageId);
+        const pState = appState.passages[currentPassage.id];
+        const revealMode = pState.submitted || pState.showAllKey;
+
+        toggleAnswerKeyBtn.setAttribute("aria-pressed", pState.showAllKey ? "true" : "false");
+        toggleAnswerKeyBtn.textContent = pState.showAllKey
+          ? "Hide Explanations / Answer Key"
+          : "Show All Explanations / Answer Key";
+
+        /* --- PART A --- */
+        partAContainer.textContent = "";
+        currentPassage.partA.forEach(q => {
+          const card = document.createElement("div");
+          card.className = "question-card";
+          const userChoice = pState.partA[q.num] || "";
+
+          if (pState.submitted) {
+            card.classList.add(userChoice === q.answer ? "state-correct" : "state-incorrect");
+          }
+
+          const qTitle = document.createElement("div");
+          qTitle.className = "q-prompt";
+          qTitle.textContent = q.prompt;
+          card.appendChild(qTitle);
+
+          const optsList = document.createElement("div");
+          optsList.className = "options-list";
+
+          q.options.forEach(opt => {
+            const lbl = document.createElement("label");
+            lbl.className = "option-label";
+            if (userChoice === opt.key) lbl.classList.add("selected-opt");
+
+            const radio = document.createElement("input");
+            radio.type = "radio";
+            radio.name = `p${currentPassage.id}_q${q.num}`;
+            radio.value = opt.key;
+            radio.checked = userChoice === opt.key;
+
+            radio.addEventListener("change", () => {
+              pState.partA[q.num] = opt.key;
+              saveState();
+              updateProgressHeader();
+              renderQuestions();
+            });
+
+            const spanText = document.createElement("span");
+            spanText.textContent = opt.text;
+
+            lbl.appendChild(radio);
+            lbl.appendChild(spanText);
+            optsList.appendChild(lbl);
+          });
+
+          card.appendChild(optsList);
+
+          if (revealMode) {
+            const fb = document.createElement("div");
+            fb.className = "feedback-box visible";
+            if (pState.submitted) {
+              const isRight = userChoice === q.answer;
+              fb.classList.add(isRight ? "fb-correct" : "fb-incorrect");
+              fb.textContent = isRight
+                ? `Correct (${q.answer}). ${q.explanation}`
+                : `Incorrect. Correct Answer: ${q.answer}. ${q.explanation}`;
+            } else {
+              fb.classList.add("fb-model");
+              fb.textContent = `Answer Key: ${q.answer} — ${q.explanation}`;
+            }
+            card.appendChild(fb);
+          }
+
+          partAContainer.appendChild(card);
+        });
+
+        /* --- PART B --- */
+        partBContainer.textContent = "";
+        currentPassage.partB.forEach(q => {
+          const card = document.createElement("div");
+          card.className = "question-card";
+          const userVal = pState.partB[q.num] || "";
+          const normUser = normalizeAnswer(userVal);
+          const isRight = normUser.length > 0 && q.accepted.includes(normUser);
+
+          if (pState.submitted) {
+            card.classList.add(isRight ? "state-correct" : "state-incorrect");
+          }
+
+          const qTitle = document.createElement("div");
+          qTitle.className = "q-prompt";
+          qTitle.textContent = q.prompt;
+          card.appendChild(qTitle);
+
+          const metaRow = document.createElement("div");
+          metaRow.className = "input-meta-row";
+          const hintSpan = document.createElement("span");
+          hintSpan.textContent = "Reminder: Max 3 words";
+          const wcSpan = document.createElement("span");
+          const wc = countWords(userVal);
+          wcSpan.textContent = `Words: ${wc}/3`;
+          if (wc > 3) wcSpan.classList.add("word-count-warn");
+          metaRow.appendChild(hintSpan);
+          metaRow.appendChild(wcSpan);
+          card.appendChild(metaRow);
+
+          const input = document.createElement("input");
+          input.type = "text";
+          input.className = "text-answer-input";
+          input.setAttribute("aria-label", `Question ${q.num} answer`);
+          input.placeholder = "Type up to 3 words from the passage...";
+          input.value = userVal;
+
+          input.addEventListener("input", e => {
+            pState.partB[q.num] = e.target.value;
+            const currentWc = countWords(e.target.value);
+            wcSpan.textContent = `Words: ${currentWc}/3`;
+            if (currentWc > 3) {
+              wcSpan.classList.add("word-count-warn");
+            } else {
+              wcSpan.classList.remove("word-count-warn");
+            }
+            saveState();
+            updateProgressHeader();
+          });
+
+          card.appendChild(input);
+
+          if (revealMode) {
+            const fb = document.createElement("div");
+            fb.className = "feedback-box visible";
+            if (pState.submitted) {
+              fb.classList.add(isRight ? "fb-correct" : "fb-incorrect");
+              fb.textContent = isRight
+                ? `Correct! Accepted answer: ${q.displayAnswer}`
+                : `Incorrect. Correct Answer: ${q.displayAnswer}`;
+            } else {
+              fb.classList.add("fb-model");
+              fb.textContent = `Answer Key: ${q.displayAnswer}`;
+            }
+            card.appendChild(fb);
+          }
+
+          partBContainer.appendChild(card);
+        });
+
+        /* --- PART C --- */
+        partCContainer.textContent = "";
+        const cData = currentPassage.partC;
+        const cCard = document.createElement("div");
+        cCard.className = "question-card";
+
+        const cPrompt = document.createElement("div");
+        cPrompt.className = "q-prompt";
+        cPrompt.textContent = cData.instruction;
+        cCard.appendChild(cPrompt);
+
+        const matchGrid = document.createElement("div");
+        matchGrid.className = "matching-layout";
+
+        const itemsCol = document.createElement("div");
+        itemsCol.className = "matching-items-col";
+
+        cData.items.forEach(item => {
+          const row = document.createElement("div");
+          row.className = "match-row";
+          const selectedVal = pState.partC[item.id] || "";
+          const itemCorrect = selectedVal === item.answer;
+
+          if (pState.submitted) {
+            row.classList.add(itemCorrect ? "row-correct" : "row-incorrect");
+          }
+
+          const lbl = document.createElement("label");
+          lbl.className = "match-item-label";
+          lbl.setAttribute("for", `p${currentPassage.id}_match_${item.id}`);
+          lbl.textContent = item.label;
+
+          const sel = document.createElement("select");
+          sel.id = `p${currentPassage.id}_match_${item.id}`;
+          sel.className = "match-select";
+
+          const defaultOpt = document.createElement("option");
+          defaultOpt.value = "";
+          defaultOpt.textContent = "-- Select matching option (A–E) --";
+          sel.appendChild(defaultOpt);
+
+          cData.descriptions.forEach(desc => {
+            const opt = document.createElement("option");
+            opt.value = desc.key;
+            opt.textContent = `${desc.key} — ${desc.text.slice(3, 55)}...`;
+            if (selectedVal === desc.key) opt.selected = true;
+            sel.appendChild(opt);
+          });
+
+          sel.addEventListener("change", e => {
+            pState.partC[item.id] = e.target.value;
+            saveState();
+            updateProgressHeader();
+            renderQuestions();
+          });
+
+          row.appendChild(lbl);
+          row.appendChild(sel);
+
+          if (revealMode) {
+            const miniFb = document.createElement("div");
+            miniFb.className = "feedback-box visible";
+            if (pState.submitted) {
+              miniFb.classList.add(itemCorrect ? "fb-correct" : "fb-incorrect");
+              miniFb.textContent = itemCorrect
+                ? `Correct (${item.answer})`
+                : `Incorrect. Correct Match: ${item.answer}`;
+            } else {
+              miniFb.classList.add("fb-model");
+              miniFb.textContent = `Answer Key: ${item.answer}`;
+            }
+            row.appendChild(miniFb);
+          }
+
+          itemsCol.appendChild(row);
+        });
+
+        const descsCol = document.createElement("div");
+        descsCol.className = "matching-descs-col";
+        const refBox = document.createElement("div");
+        refBox.className = "desc-reference-box";
+        const refTitle = document.createElement("h4");
+        refTitle.textContent = "Descriptions / Functions (A–E)";
+        refBox.appendChild(refTitle);
+
+        cData.descriptions.forEach(desc => {
+          const dP = document.createElement("p");
+          dP.className = "desc-item";
+          dP.textContent = desc.text;
+          refBox.appendChild(dP);
+        });
+
+        descsCol.appendChild(refBox);
+        matchGrid.appendChild(itemsCol);
+        matchGrid.appendChild(descsCol);
+        cCard.appendChild(matchGrid);
+        partCContainer.appendChild(cCard);
+
+        /* --- PART D --- */
+        partDContainer.textContent = "";
+        currentPassage.partD.forEach(q => {
+          const card = document.createElement("div");
+          card.className = "question-card";
+          const userVal = pState.partD[q.num] || "";
+          const selfStatus = pState.partDSelfAssess[q.num] || null; // "correct" | "review" | null
+
+          if (pState.submitted && selfStatus === "correct") {
+            card.classList.add("state-correct");
+          } else if (pState.submitted && selfStatus === "review") {
+            card.classList.add("state-incorrect");
+          }
+
+          const qTitle = document.createElement("div");
+          qTitle.className = "q-prompt";
+          qTitle.textContent = q.prompt;
+          card.appendChild(qTitle);
+
+          const metaRow = document.createElement("div");
+          metaRow.className = "input-meta-row";
+          const hintSpan = document.createElement("span");
+          hintSpan.textContent = "Reminder: Max 10 words";
+          const wcSpan = document.createElement("span");
+          const wc = countWords(userVal);
+          wcSpan.textContent = `Words: ${wc}/10`;
+          if (wc > 10) wcSpan.classList.add("word-count-warn");
+          metaRow.appendChild(hintSpan);
+          metaRow.appendChild(wcSpan);
+          card.appendChild(metaRow);
+
+          const input = document.createElement("input");
+          input.type = "text";
+          input.className = "text-answer-input";
+          input.setAttribute("aria-label", `Question ${q.num} short answer`);
+          input.placeholder = "Write a concise answer (max 10 words)...";
+          input.value = userVal;
+
+          input.addEventListener("input", e => {
+            pState.partD[q.num] = e.target.value;
+            const currentWc = countWords(e.target.value);
+            wcSpan.textContent = `Words: ${currentWc}/10`;
+            if (currentWc > 10) {
+              wcSpan.classList.add("word-count-warn");
+            } else {
+              wcSpan.classList.remove("word-count-warn");
+            }
+            saveState();
+            updateProgressHeader();
+          });
+
+          card.appendChild(input);
+
+          if (revealMode) {
+            const fb = document.createElement("div");
+            fb.className = "feedback-box visible fb-model";
+
+            const modelLine = document.createElement("div");
+            modelLine.textContent = `Model Reference Answer: ${q.modelAnswer}`;
+            fb.appendChild(modelLine);
+
+            if (pState.submitted) {
+              const userLine = document.createElement("div");
+              userLine.style.marginTop = "0.3rem";
+              userLine.textContent = `Your Response: ${userVal.trim() ? userVal.trim() : "(No response entered)"}`;
+              fb.appendChild(userLine);
+
+              const saBar = document.createElement("div");
+              saBar.className = "self-assess-bar";
+
+              const btnCorrect = document.createElement("button");
+              btnCorrect.type = "button";
+              btnCorrect.className = "sa-btn" + (selfStatus === "correct" ? " active-correct" : "");
+              btnCorrect.textContent = "Mark as Correct (+1)";
+              btnCorrect.addEventListener("click", () => {
+                pState.partDSelfAssess[q.num] = "correct";
+                saveState();
+                renderQuestions();
+                updateScoreBanner();
+              });
+
+              const btnReview = document.createElement("button");
+              btnReview.type = "button";
+              btnReview.className = "sa-btn" + (selfStatus === "review" ? " active-review" : "");
+              btnReview.textContent = "Needs Review (0)";
+              btnReview.addEventListener("click", () => {
+                pState.partDSelfAssess[q.num] = "review";
+                saveState();
+                renderQuestions();
+                updateScoreBanner();
+              });
+
+              saBar.appendChild(btnCorrect);
+              saBar.appendChild(btnReview);
+              fb.appendChild(saBar);
+            }
+
+            card.appendChild(fb);
+          }
+
+          partDContainer.appendChild(card);
+        });
+
+        updateScoreBanner();
+      }
+
+      function updateScoreBanner() {
+        const currentPassage = PASSAGES_DATA.find(p => p.id === appState.activePassageId);
+        const pState = appState.passages[currentPassage.id];
+
+        if (!pState.submitted) {
+          scoreSummaryBox.classList.remove("visible");
+          return;
+        }
+
+        scoreSummaryBox.classList.add("visible");
+
+        let scoreA = 0;
+        currentPassage.partA.forEach(q => {
+          if (pState.partA[q.num] === q.answer) scoreA++;
+        });
+
+        let scoreB = 0;
+        currentPassage.partB.forEach(q => {
+          const normUser = normalizeAnswer(pState.partB[q.num] || "");
+          if (normUser.length > 0 && q.accepted.includes(normUser)) scoreB++;
+        });
+
+        const allCMatched = currentPassage.partC.items.every(
+          it => pState.partC[it.id] === it.answer
+        );
+        const scoreC = allCMatched ? 1 : 0;
+
+        let scoreD = 0;
+        currentPassage.partD.forEach(q => {
+          if (pState.partDSelfAssess[q.num] === "correct") scoreD++;
+        });
+
+        const autoTotal = scoreA + scoreB + scoreC;
+        const grandTotal = autoTotal + scoreD;
+
+        autoScoreText.textContent = `Auto-Graded Score (Parts A–C): ${autoTotal}/11`;
+        totalScoreText.textContent = `Total Score (including Part D self-assessment): ${grandTotal}/14`;
+        scoreBreakdownText.textContent = `Breakdown — Part A: ${scoreA}/6 • Part B: ${scoreB}/4 • Part C (All-or-Nothing Q11): ${scoreC}/1 • Part D: ${scoreD}/3`;
+      }
+
+      /* =====================================================================
+         6. EVENT LISTENERS & CONTROLS
+         ===================================================================== */
+      document.getElementById("questionsForm").addEventListener("submit", e => {
+        e.preventDefault();
+        const currentPassage = PASSAGES_DATA.find(p => p.id === appState.activePassageId);
+        const pState = appState.passages[currentPassage.id];
+        pState.submitted = true;
+        saveState();
+        renderQuestions();
+        document.querySelector(".right-pane").scrollTo({ top: 0, behavior: "smooth" });
+      });
+
+      toggleAnswerKeyBtn.addEventListener("click", () => {
+        const currentPassage = PASSAGES_DATA.find(p => p.id === appState.activePassageId);
+        const pState = appState.passages[currentPassage.id];
+        pState.showAllKey = !pState.showAllKey;
+        saveState();
+        renderQuestions();
+      });
+
+      document.getElementById("resetPassageBtn").addEventListener("click", () => {
+        const currentPassage = PASSAGES_DATA.find(p => p.id === appState.activePassageId);
+        appState.passages[currentPassage.id] = createDefaultPassageState();
+        saveState();
+        renderAll();
+      });
+
+      document.getElementById("clearAllDataBtn").addEventListener("click", () => {
+        if (storageAvailable) {
+          try {
+            window.localStorage.removeItem(STORAGE_KEY);
+          } catch (e) {}
+        }
+        PASSAGES_DATA.forEach(p => {
+          appState.passages[p.id] = createDefaultPassageState();
+        });
+        appState.fontSize = 16.5;
+        renderAll();
+      });
+
+      document.getElementById("fontDecBtn").addEventListener("click", () => {
+        appState.fontSize = Math.max(13, appState.fontSize - 1.5);
+        applyFontSize();
+        saveState();
+      });
+
+      document.getElementById("fontResetBtn").addEventListener("click", () => {
+        appState.fontSize = 16.5;
+        applyFontSize();
+        saveState();
+      });
+
+      document.getElementById("fontIncBtn").addEventListener("click", () => {
+        appState.fontSize = Math.min(23, appState.fontSize + 1.5);
+        applyFontSize();
+        saveState();
+      });
+
+      document.getElementById("clearHighlightsBtn").addEventListener("click", () => {
+        const currentPassage = PASSAGES_DATA.find(p => p.id === appState.activePassageId);
+        appState.passages[currentPassage.id].highlights = [];
+        saveState();
+        renderPassage();
+      });
+
+      passageNotesInput.addEventListener("input", e => {
+        const currentPassage = PASSAGES_DATA.find(p => p.id === appState.activePassageId);
+        appState.passages[currentPassage.id].notes = e.target.value;
+        saveState();
+      });
+
+      function renderAll() {
+        applyFontSize();
+        updateTimerUI();
+        renderTabs();
+        updateProgressHeader();
+        renderPassage();
+        renderQuestions();
+      }
+
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
